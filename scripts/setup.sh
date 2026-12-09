@@ -14,12 +14,13 @@ npx wrangler whoami >/dev/null 2>&1 || npx wrangler login
 
 echo "3/6 Creating the private database…"
 if grep -q REPLACE_WITH_D1_ID wrangler.toml; then
-  out=$(npx wrangler d1 create lumi-engine 2>&1 || true)
-  id=$(printf '%s' "$out" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -1)
-  if [ -z "$id" ]; then
-    id=$(npx wrangler d1 list 2>/dev/null | grep -E 'lumi-engine' | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -1)
-  fi
-  [ -n "$id" ] || { echo "Couldn't create or find the database:"; echo "$out"; exit 1; }
+  # Not hidden, so any question Cloudflare asks (such as which account to use) shows on screen.
+  # Location hint: Asia Pacific. If the database already exists from an earlier run, that's fine.
+  npx wrangler d1 create lumi-engine --location apac || echo "(Carrying on: looking for an existing lumi-engine database.)"
+  id=$(npx wrangler d1 list --json 2>/dev/null | python3 -I -c 'import json,sys
+try: print(next((d["uuid"] for d in json.load(sys.stdin) if d.get("name") == "lumi-engine"), ""))
+except Exception: print("")' || true)
+  [ -n "$id" ] || { echo "Couldn't create or find the lumi-engine database. Send Claude the output above."; exit 1; }
   sed -i.bak "s/REPLACE_WITH_D1_ID/$id/" wrangler.toml && rm wrangler.toml.bak
 fi
 npx wrangler d1 migrations apply lumi-engine --remote
