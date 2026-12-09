@@ -1,0 +1,21 @@
+# Cloudflare Worker: silent Telegram recorder.
+# The worker holds NO bot token, so it has no way to post to Telegram.
+name = "lumi-engine-recorder"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Keep recorded messages this many days (owner's choice, 9 Dec 2026: 12 months).
+RETENTION_DAYS = "365"
+# Comma-separated Telegram chat IDs to record. Empty = record every group the bot is added to.
+ALLOWED_CHAT_IDS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lumi-engine"
+database_id = "REPLACE_WITH_D1_ID"   # scripts/setup.sh fills this in
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]   # daily clean-up of messages past RETENTION_DAYS

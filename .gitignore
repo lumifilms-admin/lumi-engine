@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+# Never commit chat exports, message dumps or database exports
+exports/
+*.sqlite
+*.sql.gz
+d1-export*.sql
+__pycache__/

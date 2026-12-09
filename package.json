@@ -1,0 +1,14 @@
+{
+  "name": "lumi-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Lumi Engine. Stage 1: a silent Telegram recorder (records group messages, never posts).",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}
