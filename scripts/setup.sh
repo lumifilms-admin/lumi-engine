@@ -26,8 +26,10 @@ fi
 npx wrangler d1 migrations apply lumi-engine --remote
 
 echo "4/6 Deploying the recorder…"
-deploy=$(npx wrangler deploy 2>&1); echo "$deploy" | tail -5
-url=$(printf '%s' "$deploy" | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1)
+# Shown on screen, so any question Cloudflare asks (such as choosing a workers.dev name) is visible.
+log=$(mktemp)
+npx wrangler deploy 2>&1 | tee "$log"
+url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$log" | head -1 || true); rm -f "$log"
 [ -n "$url" ] || { echo "Couldn't find the worker address in the output above."; exit 1; }
 
 echo "5/6 Setting the webhook secret…"
